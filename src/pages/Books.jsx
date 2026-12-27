@@ -7,30 +7,44 @@ import { Link } from "react-router-dom";
 const Books = () => {
   const [pageData, setPageData] = useState(null);
 
+  // const query = `*[_type == "booksPage"][0]{
+  //   hero { description },
+  //   novel {
+  //     title,
+  //     image {
+  //       asset-> {
+  //         url
+  //       }
+  //     },
+  //     description
+  //   },
+  //   childrenBooks {
+  //     title,
+  //     description,
+  //     books[]{
+  //       title,
+  //       image {
+  //         asset-> {
+  //           url
+  //         }
+  //       }
+  //     }
+  //   }
+  // }`;
+
   const query = `*[_type == "booksPage"][0]{
-    hero { description },
-    novel { 
-      title, 
-      image {
-        asset-> {
-          url
-        }
-      }, 
-      description 
-    },
-    childrenBooks { 
-      title, 
-      description,
-      books[]{ 
-        title, 
-        image {
-          asset-> {
-            url
-          }
-        } 
-      }
-    }
-  }`;
+  hero { description },
+  novel {
+    title,
+    image { asset->{ url } },
+    description
+  },
+  childrenBooks { title, description },
+  "lillaLiaBooks": *[_type == "lillaLiaPage"][0].books[]{
+    title,
+    image { asset->{ url } }
+  }
+}`;
 
   useEffect(() => {
     client.fetch(query).then(setPageData);
@@ -38,7 +52,8 @@ const Books = () => {
 
   if (!pageData) return <div>Loading…</div>;
 
-  const { hero, novel, childrenBooks } = pageData;
+  // const { hero, novel, childrenBooks } = pageData;
+  const { hero, novel, childrenBooks, lillaLiaBooks } = pageData;
 
   return (
     <>
@@ -128,13 +143,26 @@ const Books = () => {
 
           {/* Books Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mt-12">
-            {childrenBooks.books.map((book, i) => (
+            {/* {childrenBooks.books.map((book, i) => (
               <div key={i} className="">
                 <div className="relative overflow-hidden rounded-xl bg-white shadow-lg -2xl ">
                   <div className="aspect-[3/4] overflow-hidden bg-white">
                     <img
                       className="w-full h-full object-contain p-4 "
                       src={book.image.asset.url}
+                      alt={book.title}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))} */}
+            {lillaLiaBooks?.map((book, i) => (
+              <div key={i}>
+                <div className="relative overflow-hidden rounded-xl bg-white shadow-lg">
+                  <div className="aspect-[3/4] overflow-hidden bg-white">
+                    <img
+                      className="w-full h-full object-contain p-4"
+                      src={book.image?.asset?.url}
                       alt={book.title}
                     />
                   </div>
